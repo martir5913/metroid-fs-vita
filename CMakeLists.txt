@@ -244,13 +244,16 @@ elseif(MF_HOST STREQUAL "vita")
         z
         m)
 
+    set(MF_VITA_VERSION "1.0.0" CACHE STRING "PS Vita port version")
     set(MF_VITA_TITLE_ID "MFSREU001")
     if(MF_REGION STREQUAL "us")
         set(MF_VITA_TITLE_ID "MFSRUS001")
     endif()
 
+    set(MF_VITA_VPK_NAME "MetroidFusion-Vita-v${MF_VITA_VERSION}-${MF_REGION_UPPER}.vpk")
+
     vita_create_self(eboot.bin mf_vita)
-    vita_create_vpk(metroid_fusion_${MF_REGION}.vpk "${MF_VITA_TITLE_ID}" eboot.bin
+    vita_create_vpk(${MF_VITA_VPK_NAME} "${MF_VITA_TITLE_ID}" eboot.bin
         VERSION 01.00
         NAME "Metroid Fusion"
         FILE port/vita/icon0.png sce_sys/icon0.png

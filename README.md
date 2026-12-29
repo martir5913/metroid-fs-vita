@@ -62,7 +62,7 @@ If the file is missing or its SHA-1 does not match, an on-screen prompt will dis
 - **VitaShell** (for installing the `.vpk` and transferring your ROM over FTP or USB).
 
 ### Steps
-1. Download `metroid_fusion_eu.vpk` from [**Releases**](https://github.com/martir5913/metroid-fs-vita/releases/latest) (or build it from source below).
+1. Download `MetroidFusion-Vita-v1.0.0-EU.vpk` *(or `MetroidFusion-Vita-v1.0.0-US.vpk`)* from [**Releases**](https://github.com/martir5913/metroid-fs-vita/releases/latest) (or build it from source below).
 2. Transfer the `.vpk` to your PS Vita and install it via **VitaShell**.
 3. Create the folder `ux0:data/metroid_fusion/` *(it is also created automatically on first launch)*.
 4. Copy your legally dumped ROM to:
@@ -125,7 +125,7 @@ cmake -B build_vita_eu \
 cmake --build build_vita_eu -j"$(nproc)"
 ```
 
-The packaged installer is written to `build_vita_eu/metroid_fusion_eu.vpk` (and the executable to `build_vita_eu/eboot.bin`).
+The packaged installer is written to `build_vita_eu/MetroidFusion-Vita-v1.0.0-EU.vpk` (and the executable to `build_vita_eu/eboot.bin`).
 To build the US version, pass `-DMF_REGION=us`.
 
 Upstream PC and Android targets from `kalasyan/metroid-fs-recomp` remain intact via `-DMF_HOST=sdl` or `-DMF_HOST=headless`.
