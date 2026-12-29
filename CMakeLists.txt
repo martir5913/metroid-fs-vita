@@ -249,7 +249,7 @@ elseif(MF_HOST STREQUAL "vita")
         set(MF_VITA_TITLE_ID "MFSRUS001")
     endif()
 
-    vita_create_self(eboot.bin mf_vita UNSAFE)
+    vita_create_self(eboot.bin mf_vita)
     vita_create_vpk(metroid_fusion_${MF_REGION}.vpk "${MF_VITA_TITLE_ID}" eboot.bin
         VERSION 01.00
         NAME "Metroid Fusion"

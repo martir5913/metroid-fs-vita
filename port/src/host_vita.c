@@ -705,12 +705,11 @@ uint8_t* Port_HostLoadRom(size_t* size, const char* error)
     }
 
     for (;;) {
-        const char* candidates[3] = {
+        const char* candidates[2] = {
             sRomPath,
             DATA_DIR "/rom.gba",
-            "app0:mf_eu.gba",
         };
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 2; i++) {
             uint8_t* rom = ReadFileAlloc(candidates[i], size);
             if (rom)
                 return rom;
@@ -763,6 +762,21 @@ static void UpdatePerfStats(void)
     uint64_t now = sceKernelGetProcessTimeWide();
     uint64_t dt = now - sLastFrameUs;
     sLastFrameUs = now;
+
+    // Detect resume from PS Vita sleep mode / LiveArea suspend (>0.5s gap):
+    // re-apply clocks and reset audio ring / FPS window cleanly.
+    if (dt > 500000ULL) {
+        scePowerSetArmClockFrequency(444);
+        scePowerSetBusClockFrequency(222);
+        scePowerSetGpuClockFrequency(222);
+        scePowerSetGpuXbarClockFrequency(166);
+        sAudioRead = sAudioWrite;
+        __sync_synchronize();
+        sPerfWindowStartUs = now;
+        sPerfFrames = 0;
+        sPerfSumUs = 0;
+        return;
+    }
 
     sPerfFrames++;
     sPerfSumUs += dt;
