@@ -10,14 +10,16 @@ cmake_minimum_required(VERSION 3.22)
 project(mf_android C)
 
 set(MF_REGION "us" CACHE STRING "Game region: us, eu")
-set(MF_HOST "sdl" CACHE STRING "Frontend: sdl or headless")
+set(MF_HOST "sdl" CACHE STRING "Frontend: sdl, headless, or vita")
 option(MF_BUGFIX "Build with the decomp's BUGFIX fixes" OFF)
 # The decomp is written for agbcc and is very noisy under modern compilers.
 set(MF_GAME_WARNINGS "-w" CACHE STRING "Warning flags for the game code")
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
-set(CMAKE_POSITION_INDEPENDENT_CODE ON) # Android links everything into libmain.so
+if(NOT VITA)
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON) # Android links everything into libmain.so
+endif()
 set(MF_SDL3_TAG "release-3.4.18" CACHE STRING "SDL3 version fetched when no SDL3 is installed")
 set(MF_IMGUI_TAG "v1.92.9b" CACHE STRING "Dear ImGui version (options menu)")
 
@@ -104,6 +106,11 @@ if(CMAKE_C_COMPILER_ID MATCHES "Clang")
     # Implicit function declarations stay errors: see include/port/prototypes.h.
     list(APPEND MF_GAME_FLAGS -Wno-error=return-type -Werror=implicit-function-declaration
         -Werror=int-conversion -Werror=incompatible-pointer-types)
+elseif(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    # GCC 14+ promotes legacy agbcc patterns to errors by default.
+    list(APPEND MF_GAME_FLAGS -Wno-error=incompatible-pointer-types
+        -Wno-error=return-mismatch -Wno-error=int-conversion
+        -Wno-error=implicit-function-declaration)
 endif()
 target_compile_options(mf_data PRIVATE ${MF_GAME_FLAGS})
 target_compile_options(mf_game PRIVATE
@@ -137,9 +144,13 @@ string(TOLOWER "${MF_ROM_SHA1}" MF_ROM_SHA1)
 target_compile_definitions(mf_port PRIVATE
     MF_ROM_SHA1="${MF_ROM_SHA1}" MF_ROM_REGION_NAME="${MF_REGION_UPPER}")
 target_compile_options(mf_port PRIVATE -std=gnu11 -Wall -Wextra -Wno-unused-parameter)
+if(VITA)
+    target_compile_options(mf_port PRIVATE -O3 -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -ffast-math)
+    target_compile_options(mf_game PRIVATE -O3 -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard)
+endif()
 # The PPU renders scanlines in parallel with OpenMP when available. Not used on
-# Android (240x160 takes ~1 ms on one core, and it avoids shipping libomp).
-if(NOT ANDROID)
+# Android/Vita (240x160 takes ~1 ms on one core, and it avoids shipping libomp).
+if(NOT ANDROID AND NOT VITA)
     find_package(OpenMP COMPONENTS C)
     if(OpenMP_C_FOUND)
         target_link_libraries(mf_port PRIVATE OpenMP::OpenMP_C)
@@ -210,6 +221,43 @@ elseif(MF_HOST STREQUAL "sdl")
     target_compile_options(${MF_EXE} PRIVATE $<$<COMPILE_LANGUAGE:C>:-std=gnu11> -Wall -Wextra)
     target_compile_features(${MF_EXE} PRIVATE cxx_std_17)
     target_link_libraries(${MF_EXE} PRIVATE mf_port mf_game mf_data mf_port mf_imgui SDL3::SDL3)
+elseif(MF_HOST STREQUAL "vita")
+    include("$ENV{VITASDK}/share/vita.cmake" REQUIRED)
+
+    add_executable(mf_vita port/src/host_vita.c)
+    target_compile_options(mf_vita PRIVATE -std=gnu11 -Wall -Wextra -Wno-unused-parameter)
+    target_link_libraries(mf_vita PRIVATE
+        mf_port mf_game mf_data mf_port
+        vita2d
+        SceDisplay_stub
+        SceGxm_stub
+        SceAppMgr_stub
+        SceSysmodule_stub
+        SceCtrl_stub
+        SceAudio_stub
+        ScePower_stub
+        ScePgf_stub
+        SceCommonDialog_stub
+        freetype
+        png
+        jpeg
+        z
+        m)
+
+    set(MF_VITA_TITLE_ID "MFSREU001")
+    if(MF_REGION STREQUAL "us")
+        set(MF_VITA_TITLE_ID "MFSRUS001")
+    endif()
+
+    vita_create_self(eboot.bin mf_vita UNSAFE)
+    vita_create_vpk(metroid_fusion_${MF_REGION}.vpk "${MF_VITA_TITLE_ID}" eboot.bin
+        VERSION 01.00
+        NAME "Metroid Fusion"
+        FILE port/vita/icon0.png sce_sys/icon0.png
+        FILE port/vita/bg.png sce_sys/livearea/contents/bg.png
+        FILE port/vita/startup.png sce_sys/livearea/contents/startup.png
+        FILE port/vita/template.xml sce_sys/livearea/contents/template.xml
+    )
 else()
-    message(FATAL_ERROR "MF_HOST must be sdl or headless")
+    message(FATAL_ERROR "MF_HOST must be sdl, headless, or vita")
 endif()

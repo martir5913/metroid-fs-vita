@@ -23,3 +23,12 @@ tools/agbcc
 
 err.log
 __pycache__/
+
+# Build directories & PS Vita artifacts
+build/
+build_*/
+*.vpk
+*.velf
+*.self
+vita_perf.log
+vita_config.ini

@@ -16,6 +16,8 @@
 static jmp_buf sExitJump;
 static bool sQuit;
 static bool sSramDirty;
+static uint8_t sLastSavedSram[sizeof(gPortSram)];
+static uint32_t sSaveCheckCounter;
 
 void Port_RequestQuit(void)
 {
@@ -39,10 +41,20 @@ void Port_SramWritten(void)
 
 void Port_FlushSave(void)
 {
-    if (!sSramDirty)
+    if (!sSramDirty) {
+        if (++sSaveCheckCounter < 30)
+            return;
+        sSaveCheckCounter = 0;
+        if (memcmp(gPortSram, sLastSavedSram, sizeof(gPortSram)) == 0)
+            return;
+    } else if (memcmp(gPortSram, sLastSavedSram, sizeof(gPortSram)) == 0) {
+        sSramDirty = false;
         return;
+    }
+    memcpy(sLastSavedSram, gPortSram, sizeof(gPortSram));
     Port_HostWriteSave(gPortSram, sizeof(gPortSram));
     sSramDirty = false;
+    sSaveCheckCounter = 0;
 }
 
 void Port_Log(const char* fmt, ...)
@@ -110,6 +122,7 @@ int Port_Main(int argc, char** argv)
     // Erased flash reads as 0xFF; the host overwrites it with the save file.
     memset(gPortSram, 0xFF, sizeof(gPortSram));
     Port_HostLoadSave(gPortSram, sizeof(gPortSram));
+    memcpy(sLastSavedSram, gPortSram, sizeof(gPortSram));
 
     if (setjmp(sExitJump) == 0) {
         // asm/crt0.s: `bl AgbMain; b _start` — AgbMain returns on soft reset.

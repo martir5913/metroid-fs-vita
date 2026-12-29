@@ -13,7 +13,11 @@
 #include "structs/audio.h"
 
 // In the save states, like the other game globals (port/src/savestate.c).
+#ifdef __vita__
+#define PORT_STATE
+#else
 #define PORT_STATE __attribute__((section("mf_state")))
+#endif
 
 PORT_STATE struct PortAudioRam gPortAudioRam;
 

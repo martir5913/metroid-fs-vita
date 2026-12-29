@@ -23,6 +23,40 @@
 #include "port.h"
 #include "port_assets.h"
 
+#ifdef __vita__
+
+size_t Port_StateSize(void)
+{
+    return 0;
+}
+
+void Port_StateSave(uint8_t* buf)
+{
+    (void)buf;
+}
+
+PortStateResult Port_StateLoad(const uint8_t* buf, size_t size)
+{
+    (void)buf;
+    (void)size;
+    return PORT_STATE_BAD_FILE;
+}
+
+const char* Port_StateResultText(PortStateResult result)
+{
+    switch (result) {
+    case PORT_STATE_OK:
+        return "OK";
+    case PORT_STATE_BAD_FILE:
+        return "save states not supported on Vita yet";
+    case PORT_STATE_OTHER_BUILD:
+        return "made by another version of the game";
+    }
+    return "?";
+}
+
+#else
+
 #include <link.h>
 #include <stdint.h>
 
@@ -231,3 +265,5 @@ const char* Port_StateResultText(PortStateResult result)
     }
     return "?";
 }
+
+#endif // !__vita__

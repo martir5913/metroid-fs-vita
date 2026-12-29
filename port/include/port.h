@@ -146,7 +146,11 @@ const struct PortGameStatus* Port_ExtrasStatus(void);
 // ---- save states (port/src/savestate.c) -------------------------------------
 // Port variables that are part of the machine state live in the same section
 // as the game's globals (IWRAM_DATA), so a save state copies them together.
+#ifdef __vita__
+#define PORT_STATE
+#else
 #define PORT_STATE __attribute__((section("mf_state")))
+#endif
 
 typedef enum PortStateResult {
     PORT_STATE_OK,

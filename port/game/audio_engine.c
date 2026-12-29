@@ -40,7 +40,11 @@
 #define SOUND_ENTRY_SIZE_GBA 8
 #define FINE 0xB1 // track script command: end of track
 
+#ifdef __vita__
+#define PORT_STATE
+#else
 #define PORT_STATE __attribute__((section("mf_state")))
+#endif
 
 // sSoundDataEntries in the ROM (sound/sound_entries.s, after
 // sMusicTrackDataRom in src/data/music_track_data.c). Checked, and searched

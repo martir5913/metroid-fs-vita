@@ -24,7 +24,11 @@
 
 void* memset(void* dst, int value, unsigned long size);
 
+#ifdef __vita__
+#define PORT_RAM_NATIVE(name) __attribute__((aligned(16))) __typeof__(name) name
+#else
 #define PORT_RAM_NATIVE(name) __attribute__((section("mf_state"), aligned(16))) __typeof__(name) name
+#endif
 
 PORT_RAM_NATIVE(gHazeInfo);
 PORT_RAM_NATIVE(gBackgroundsData);

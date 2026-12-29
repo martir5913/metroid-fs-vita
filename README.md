@@ -2,161 +2,144 @@
   <img src="docs/images/logo.jpg" alt="Metroid Fusion Recomp logo" width="80%">
 </p>
 
-<h1 align="center">metroid-fs-recomp</h1>
+<h1 align="center">metroid-fs-recomp (PS Vita Port)</h1>
 
 <p align="center">
-  <b>Metroid Fusion, running natively on Android and PC.</b><br>
-  No emulator: the game's own C code, compiled for your device, with save states, touch controls and video options.
+  <b>Metroid Fusion corriendo de forma nativa en PlayStation Vita a 60 FPS constantes.</b><br>
+  Sin emulador ni BIOS: el código C de la descompilación compilado nativamente para ARMv7 con soporte <b>Widescreen 16:9</b>, menú de ajustes integrado e íconos dinámicos de PS Vita.
 </p>
 
 <p align="center">
-  <a href="https://github.com/kalasyan/metroid-fs-recomp/actions/workflows/build.yml"><img src="https://github.com/kalasyan/metroid-fs-recomp/actions/workflows/build.yml/badge.svg" alt="Build"></a>
-  <img src="https://img.shields.io/badge/platform-Android%20%7C%20Linux%20%7C%20Windows%20%7C%20macOS-blue" alt="Platforms">
-  <img src="https://img.shields.io/badge/region-EU%20%7C%20US-green" alt="Regions">
-  <img src="https://img.shields.io/badge/built%20with-C%20%2B%20SDL3-orange" alt="C + SDL3">
+  <img src="https://img.shields.io/badge/platform-PS%20Vita%20%7C%20Android%20%7C%20PC-blue" alt="Platforms">
+  <img src="https://img.shields.io/badge/region-EU%20(ES%2FEN%2FFR%2FDE%2FIT)%20%7C%20US-green" alt="Regions">
+  <img src="https://img.shields.io/badge/built%20with-C%20%2B%20VitaSDK%20%2B%20libvita2d-orange" alt="VitaSDK">
   <img src="https://img.shields.io/badge/license-MIT%20%2F%20GPL--3.0-lightgrey" alt="License">
 </p>
 
 ---
 
-## ✨ What is this?
+## ✨ ¿Qué es este proyecto?
 
-**metroid-fs-recomp** turns *Metroid Fusion* (GBA) into a native app for
-Android and PC. It is built from the
-[metroidret/mf](https://github.com/metroidret/mf) decompilation: the game code
-is compiled as C for the device, with an SDL3 platform layer shared with its
-sister project, [metroid-zm-recomp](https://github.com/kalasyan/metroid-zm-recomp).
+Este repositorio es un **fork para PlayStation Vita** de [**kalasyan/metroid-fs-recomp**](https://github.com/kalasyan/metroid-fs-recomp), basado en la descompilación de *Metroid Fusion* (GBA) [**metroidret/mf**](https://github.com/metroidret/mf).
 
-The graphics, sound and text are read from **your own ROM** at startup, so the
-repository and the APKs contain no game data.
+El código del juego se compila de forma nativa a ARMv7 para el hardware de la PS Vita mediante **VitaSDK**. **No incluye ningún archivo ni dato propietario de Nintendo**: los gráficos, música, textos y mapas se cargan en tiempo de ejecución desde **tu propia copia original de la ROM**.
 
-> 🤖 **AI notice:** this project was developed with the help of AI tools
-> (Anthropic's Claude), which wrote most of the code and documentation under
-> my direction and review.
+---
 
-## 📸 Screenshots
+## 🎮 Características del port de PS Vita
 
-<p align="center">
-  <img src="docs/images/gameplay-1.png" width="49%" alt="Gameplay">
-  <img src="docs/images/gameplay-2.png" width="49%" alt="Gameplay">
-  <img src="docs/images/gameplay-3.png" width="49%" alt="Gameplay">
-  <img src="docs/images/gameplay-4.png" width="49%" alt="Gameplay">
-</p>
+- ⚡ **60 FPS constantes en hardware real:** Renderizado de la PPU por software (*VirtuaPPU*) paralelizado en los **3 núcleos Cortex-A9** de la PS Vita (`CPU 0/1/2`), compilado con optimizaciones `-O3 -mcpu=cortex-a9 -mfpu=neon` y sin sobrecarga de TLS emulado.
+- 🖥️ **Widescreen nativo 16:9 (`284×160`):** Aprovecha la pantalla completa `960×544` de la PS Vita con soporte adicional para `16:10` (`256×160`) y `3:2 Original` (`240×160`). Los menús, mapas y cinemáticas se mantienen centrados correctamente.
+- 🎨 **Video acelerado por GPU (`libvita2d`):** Texturas `ABGR8888` con doble buffer, VSync, filtro seleccionable (**Suave Linear** / **Nítido Point**) y opción de **Escala entera (3x)**.
+- 🔊 **Audio 48 kHz estéreo limpio (`sceAudioOut`):** Motor de sonido original traducido a C con hilo de audio dedicado en CPU 2 y doble buffer DMA sin cortes ni distorsión.
+- ⚙️ **Menú de Ajustes integrado (`START + SELECT`):** Pausa el juego y permite configurar pantalla, filtro, escala entera, esquema de botones, íconos y HUD de FPS en tiempo real, guardando automáticamente las preferencias en `ux0:data/metroid_fusion/vita_config.ini`.
+- 🎯 **Íconos de botones de PS Vita (`×`, `□`, `○`) dinámicos:** Reemplaza en memoria (sin modificar la ROM) los íconos de `(A)` y `(B)` en textos y tutoriales por glifos pixel-art de PS Vita acordes al esquema de botones elegido (con opción de volver a los íconos originales de GBA).
+- 💾 **Guardado nativo SRAM automático:** Persiste automáticamente las partidas (guardar, copiar y borrar slots) en `ux0:data/metroid_fusion/mf_eu.sav` (o `mf_us.sav`).
+- 🌍 **Regiones EU y US:** La compilación europea mantiene los **5 idiomas originales** (Español, Inglés, Francés, Alemán e Italiano).
 
-## 🎮 Features
+---
 
-- 📱 **Native Android app**, with a touch gamepad you can rearrange and resize.
-- 💾 **Quick saves:** slots with thumbnail and date (`F5` / `F8`), on top of the normal in-game save.
-- 🖥️ **Widescreen:** 16:10, 16:9, 2:1 or match your display. Menus, map and cutscenes stay at 3:2 in the center.
-- 🎨 **Video options:** fullscreen, integer scaling, smooth filter, LCD grid or CRT scanlines, VSync.
-- 🌊 **Smoothness options:** match the game speed to 60/120 Hz displays, or frame blending for 90/144 Hz.
-- 🗺️ **Second screen:** the sector map or Samus's status on the bottom screen of dual-screen devices (AYN Thor) or in a second window on PC.
-- ⏩ **Fast-forward** (x2 to x10, hold or toggle).
-- 🎮 **Keyboard and gamepad** with remappable buttons and rumble.
-- 🌍 **Europe and USA** builds. The European version keeps its five languages.
-- 🔊 **The original sound engine**, translated to C.
-- 🚫 **No BIOS and no emulator needed.**
+## ⚖️ Aviso legal y requisitos de la ROM
 
-## 📊 Status
+> **IMPORTANTE:** Este repositorio, sus binarios y sus *releases* (`.vpk`) **NO contienen ninguna ROM ni datos con derechos de autor de Nintendo**.
+> Para jugar debes utilizar **una copia legalmente obtenida / volcada (dump) de tu propio cartucho original de *Metroid Fusion* (GBA)**.
 
-- Everything the decompilation still had in assembly has been translated to C
-  (`port/decomp/`), and every function has been compared against the original.
-- Tested on PC with both ROMs: all 381 rooms of the station and the six
-  sectors, the cutscenes and the conversations with the computer, the menus,
-  saving and loading, game over, the ending and the credits.
-- 🚧 It still needs thorough testing on Android and a full playthrough by
-  hand. Details in [docs/ROADMAP.md](docs/ROADMAP.md).
+Cada compilación valida la integridad de la ROM al iniciar mediante su hash **SHA-1**:
 
-## 💽 You need your own ROM
-
-Each build only accepts its own region's ROM:
-
-| Region | File | SHA-1 |
+| Región | Archivo requerido en la Vita | SHA-1 esperado |
 |---|---|---|
-| EU | Metroid Fusion (Europe) | `cc46d54b70c1ee38c856ee6e58ec712136763389` |
-| US | Metroid Fusion (USA) | `ca33f4348c2c05dd330d37b97e2c5a69531dfe87` |
+| **EU** *(Recomendada — incluye Español)* | `ux0:data/metroid_fusion/mf_eu.gba` | `cc46d54b70c1ee38c856ee6e58ec712136763389` |
+| **US** | `ux0:data/metroid_fusion/mf_us.gba` | `ca33f4348c2c05dd330d37b97e2c5a69531dfe87` |
 
-## 🚀 Installation (Android)
+*(Si el archivo falta o el SHA-1 no coincide, el juego mostrará un aviso en pantalla indicando la ruta exacta y el hash esperado).*
 
-Download `Metroid_Fusion-eu.apk` or `Metroid_Fusion-us.apk` from the
-**[latest release](https://github.com/kalasyan/metroid-fs-recomp/releases/latest)**,
-install the one for your region and pick your ROM when you open it. ▶️
+---
 
-Builds of every change to `main` are also in
-**[Actions → build](https://github.com/kalasyan/metroid-fs-recomp/actions/workflows/build.yml)**
-(the `mf-android-apk` artifact of the latest run).
+## 🚀 Instalación en PlayStation Vita
 
-## 🕹️ Controls
+### Requisitos previos en tu consola
+- PlayStation Vita con **HENkaku / Enso**.
+- **VitaShell** instalado (para instalar el `.vpk` y copiar tu ROM por FTP o USB).
 
-> 💡 The **options menu** pauses the game and opens with **Esc**. From there
-> you can remap every button, manage quick saves, change the video filter,
-> set the fast-forward speed and edit the touch controls.
+### Pasos de instalación
+1. Descarga `metroid_fusion_eu.vpk` (o compílalo desde el código fuente siguiendo la sección de abajo).
+2. Copia el archivo `.vpk` a tu PS Vita e instálalo desde **VitaShell**.
+3. Crea la carpeta `ux0:data/metroid_fusion/` (también se crea automáticamente la primera vez que abres la burbuja).
+4. Copia tu volcado original de la ROM renombrado exactamente a:
+   - **Versión Europea:** `ux0:data/metroid_fusion/mf_eu.gba`
+   - **Versión Americana:** `ux0:data/metroid_fusion/mf_us.gba`
+5. Abre la burbuja **Metroid Fusion** desde LiveArea y disfruta.
 
-| GBA | Keyboard |
-| --- | --- |
-| A / B | X / Z |
-| L / R | A / S |
-| Start / Select | Enter / Backspace |
-| D-pad | arrow keys |
-| Fast-forward | Tab |
-| Quick save / load | F5 / F8 |
+### Rutas de archivos en `ux0:`
+- **ROM:** `ux0:data/metroid_fusion/mf_eu.gba` *(o `mf_us.gba`)*
+- **Partidas guardadas (SRAM 64 KB):** `ux0:data/metroid_fusion/mf_eu.sav` *(o `mf_us.sav`)*
+- **Ajustes del port:** `ux0:data/metroid_fusion/vita_config.ini`
 
-## 🔨 Building from source
+---
 
-### Android
+## 🕹️ Controles y atajos
 
-You need JDK 17 and the Android SDK with NDK 27.2.12479018:
+### En juego
+| Acción (GBA) | Esquema PS *(por defecto)* | Esquema GBA *(opcional en Ajustes)* |
+|---|---|---|
+| **Dirección** | Cruceta o Stick izquierdo | Cruceta o Stick izquierdo |
+| **A (Saltar / Aceptar)** | `×` (o `○`) | `○` |
+| **B (Disparar / Cancelar)** | `□` | `×` (o `□`) |
+| **L (Apuntar en diagonal)** | `L` | `L` |
+| **R (Misiles / Bombas de energía)** | `R` | `R` |
+| **Start (Mapa / Pausa)** | `START` | `START` |
+| **Select** | `SELECT` | `SELECT` |
 
-```sh
-cd android
-./gradlew assembleEuRelease   # or assembleUsRelease
+### Menú y atajos rápidos
+| Combinación | Función |
+|---|---|
+| **`START + SELECT`** | Abrir / cerrar el **Menú de Ajustes** |
+| **`SELECT + L`** | Cambiar relación de aspecto (`16:9` → `16:10` → `3:2`) |
+| **`SELECT + R`** | Alternar filtro de video (`Suave Linear` ↔ `Nítido Point`) |
+| **`SELECT + △`** | Alternar esquema de botones e íconos (`PS` ↔ `GBA`) |
+| **`SELECT + Abajo`** | Mostrar / ocultar HUD de FPS |
+
+---
+
+## 🔨 Compilar desde el código fuente (PS Vita)
+
+### Requisitos
+- Linux o **WSL2** (Debian / Ubuntu)
+- [**VitaSDK**](https://vitasdk.org/) instalado y en el `PATH` (`$VITASDK`)
+- Librerías de VitaSDK instaladas vía `vdpm`:
+  ```bash
+  vdpm install libvita2d libpng libjpeg-turbo freetype zlib
+  ```
+- `cmake`, `make` y `python3`
+
+### Compilar el `.vpk`
+No necesitas la ROM para compilar el binario ni el `.vpk`:
+
+```bash
+# Versión Europea (EU — Español, Inglés, Francés, Alemán, Italiano)
+cmake -B build_vita_eu \
+  -DCMAKE_TOOLCHAIN_FILE="$VITASDK/share/vita.toolchain.cmake" \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DMF_REGION=eu \
+  -DMF_HOST=vita
+
+cmake --build build_vita_eu -j"$(nproc)"
 ```
 
-### PC (Linux, Windows, macOS)
+El instalador generado quedará en `build_vita_eu/metroid_fusion_eu.vpk` (y el ejecutable en `build_vita_eu/eboot.bin`).
+Para compilar la versión americana, cambia `-DMF_REGION=eu` por `-DMF_REGION=us`.
 
-You need CMake, Ninja, a C compiler (clang or gcc) and Python 3. SDL3 is
-downloaded automatically if it is not installed.
+*(Para compilar las versiones originales de PC o Android, consulta el soporte de `MF_HOST=sdl` en `CMakeLists.txt` y el repositorio upstream).*
 
-```sh
-cmake -B build -G Ninja -DMF_REGION=eu    # or us
-ninja -C build
-./build/mf [path/to/rom.gba]
-```
+---
 
-Without a path, the program looks for `mf_eu.gba` / `mf_us.gba` next to the
-executable or opens a file picker. `-DMF_HOST=headless` builds `mf_headless`,
-a windowless version for testing that dumps screenshots.
+## 🙏 Créditos y licencias
 
-### Testing
+Este port de PS Vita existe gracias al trabajo sobresaliente de los autores originales:
 
-[docs/PORT.md](docs/PORT.md) explains the `MF_WARP` mode. It jumps to any
-room, cutscene or menu with all equipment, and that is how the whole game has
-been tested without playing it.
+- **Port base (`metroid-fs-recomp` / `metroid-zm-recomp`):** [**kalasyan**](https://github.com/kalasyan/metroid-fs-recomp) — capa de portabilidad nativa en C, traducción del ensamblador pendiente (`port/decomp/`), motor de audio en C, soporte *widescreen* y arquitectura del port. Licencia **GPL-3.0** ([port/LICENSE](port/LICENSE)).
+- **Descompilación original de Metroid Fusion:** [**metroidret/mf**](https://github.com/metroidret/mf) ([Discord](https://discord.gg/2MGB9Xbr9y)) — Licencia **MIT** ([LICENSE](LICENSE)).
+- **PPU por software (*VirtuaPPU*):** [**Project Picori**](https://github.com/999sian/tmc) / Mathéo Vignaud — Licencia **GPL-3.0**.
+- **Toolchain y librerías de PS Vita:** [**VitaSDK**](https://vitasdk.org/) y [**libvita2d**](https://github.com/xerpi/libvita2d) (xerpi).
 
-### GBA ROM (decompilation)
-
-The decompilation tree still builds the original US ROM, byte-for-byte
-identical, with [agbcc](https://github.com/pret/agbcc) and
-`binutils-arm-none-eabi`:
-
-```sh
-cp your_us_rom.gba mf_us_baserom.gba
-python3 tools/extractor.py
-make -j
-sha1sum mf_us.gba   # ca33f4348c2c05dd330d37b97e2c5a69531dfe87
-```
-
-The port's changes are under `#ifdef PLATFORM_PC`, so they do not affect that
-build. Full agbcc installation instructions are in the
-[metroidret/mf README](https://github.com/metroidret/mf#readme).
-
-## 🙏 Credits and licenses
-
-- Decompilation: [metroidret/mf](https://github.com/metroidret/mf)
-  ([Discord](https://discord.gg/2MGB9Xbr9y)), MIT ([LICENSE](LICENSE)).
-- Port layer: GPL-3.0 ([port/LICENSE](port/LICENSE)).
-- Software PPU: [Project Picori](https://github.com/999sian/tmc).
-- Sister project: [metroid-zm-recomp](https://github.com/kalasyan/metroid-zm-recomp) (Metroid: Zero Mission).
-
-Metroid Fusion is a trademark of Nintendo. This project is not affiliated with
-Nintendo and does not distribute any game data.
+*Metroid Fusion* es una marca registrada de Nintendo. *PlayStation Vita* es una marca registrada de Sony Interactive Entertainment. Este proyecto no está afiliado a Nintendo ni a Sony y no distribuye ningún contenido con derechos de autor.
